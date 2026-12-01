@@ -1,0 +1,113 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import java.lang.String?>
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<BorderPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="750.0" prefWidth="1200.0" stylesheets="@../../Downloads/blinks_theme%20(1).css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.MainLayoutController">
+   <left>
+      <VBox prefHeight="750.0" prefWidth="230.0" spacing="10.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+         <children>
+            <ImageView fitHeight="44.0" fitWidth="155.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@blinks_logo_white_cropped.png" />
+               </image>
+               <VBox.margin>
+                  <Insets left="12.0" />
+               </VBox.margin>
+            </ImageView>
+            <Label style="-fx-text-fill: #94A3B8; -fx-font-size: 11.5px;" styleClass="app-title" text="Repair Center">
+               <font>
+                  <Font size="14.0" />
+               </font>
+               <opaqueInsets>
+                  <Insets bottom="18.0" />
+               </opaqueInsets>
+               <VBox.margin>
+                  <Insets left="12.0" />
+               </VBox.margin>
+            </Label>
+            <Button fx:id="btnDashboard" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showDashboard" text="Dashboard">
+               <graphic>
+                  <ImageView fx:id="imgDashboard" fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_dashboard_dark.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+               <styleClass>
+                  <String fx:value="nav-button-active" />
+                  <String fx:value="nav-button" />
+               </styleClass>
+            </Button>
+            <Button fx:id="btnTickets" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showTickets" styleClass="nav-button" text="Repair Tickets">
+               <graphic>
+                  <ImageView fx:id="imgTickets" fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_tickets.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
+            <Button fx:id="btnCustomers" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showCustomers" styleClass="nav-button" text="Customers &amp; Devices">
+               <graphic>
+                  <ImageView fx:id="imgCustomers" fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_customers.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
+            <Button fx:id="btnParts" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showParts" styleClass="nav-button" text="Spare Parts">
+               <graphic>
+                  <ImageView fx:id="imgParts" fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_parts.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
+            <Button fx:id="btnTechnicians" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showTechnicians" styleClass="nav-button" text="Technicians">
+               <graphic>
+                  <ImageView fx:id="imgTechnicians" fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_technicians.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
+            <Button fx:id="btnReports" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showReports" styleClass="nav-button" text="Reports">
+               <graphic>
+                  <ImageView fx:id="imgReports" fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_reports.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+            </Button>
+            <Button fx:id="btnLogout" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleLogout" styleClass="nav-button" text="Logout">
+               <graphic>
+                  <ImageView fitHeight="18.0" fitWidth="18.0" pickOnBounds="true" preserveRatio="true">
+                     <image>
+                        <Image url="@icon_logout.png" />
+                     </image>
+                  </ImageView>
+               </graphic>
+               <VBox.margin>
+                  <Insets top="220.0" />
+               </VBox.margin>
+            </Button>
+         </children>
+      </VBox>
+   </left>
+   <center>
+      <StackPane fx:id="contentArea" prefHeight="150.0" prefWidth="200.0" BorderPane.alignment="CENTER" />
+   </center>
+</BorderPane>

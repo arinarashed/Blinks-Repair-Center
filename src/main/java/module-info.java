@@ -1,0 +1,10 @@
+module com.blinks.repair {
+    requires javafx.controls;
+    requires javafx.fxml;
+    requires java.sql;
+    requires java.prefs;
+
+
+    opens com.blinks.repair to javafx.fxml;
+    exports com.blinks.repair;
+}

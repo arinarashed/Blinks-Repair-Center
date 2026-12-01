@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.CheckBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <padding>
+      <Insets bottom="26.0" left="32.0" right="32.0" top="28.0" />
+   </padding>
+   <children>
+      <!-- TOP BAR -->
+      <HBox alignment="CENTER_LEFT" spacing="16.0">
+         <children>
+            <Label styleClass="page-title" text="Spare Parts Inventory" />
+            <HBox alignment="CENTER_RIGHT" spacing="14.0" HBox.hgrow="ALWAYS">
+               <children>
+                  <TextField fx:id="txtSearchPart" prefWidth="240.0" promptText="Search spare parts..." />
+                  <CheckBox fx:id="chkLowStockOnly" mnemonicParsing="false" onAction="#handleFilterParts" styleClass="login-checkbox" text="Low Stock Only (&lt; 5)" />
+               </children>
+            </HBox>
+         </children>
+      </HBox>
+
+      <!-- MAIN AREA -->
+      <HBox spacing="20.0" VBox.vgrow="ALWAYS">
+         <children>
+            <!-- LEFT CARD: INVENTORY TABLE -->
+            <VBox spacing="12.0" styleClass="card" HBox.hgrow="ALWAYS">
+               <children>
+                  <Label styleClass="section-title" text="Inventory Catalog" />
+                  <TableView fx:id="tblSpareParts" VBox.vgrow="ALWAYS">
+                     <columns>
+                        <TableColumn fx:id="colPartId" prefWidth="80.0" text="Part ID" />
+                        <TableColumn fx:id="colPartName" prefWidth="250.0" text="Part Name" />
+                        <TableColumn fx:id="colUnitPrice" prefWidth="120.0" text="Unit Price (₪)" />
+                        <TableColumn fx:id="colStockQty" prefWidth="110.0" text="Stock Qty" />
+                     </columns>
+                     <columnResizePolicy>
+                        <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
+                     </columnResizePolicy>
+                  </TableView>
+               </children>
+            </VBox>
+
+            <!-- RIGHT CARD: PART DETAILS FORM -->
+            <VBox minWidth="310.0" prefWidth="310.0" spacing="12.0" styleClass="card">
+               <children>
+                  <Label styleClass="section-title" text="Part Details" />
+                  <Label styleClass="kpi-label" text="Part Name" />
+                  <TextField fx:id="txtPartName" promptText="e.g., iPhone 14 Pro OLED Screen" />
+
+                  <Label styleClass="kpi-label" text="Unit Price (₪)" />
+                  <TextField fx:id="txtUnitPrice" promptText="0.00" />
+
+                  <Label styleClass="kpi-label" text="Stock Quantity" />
+                  <TextField fx:id="txtStockQty" promptText="0" />
+
+                  <HBox spacing="10.0">
+                     <VBox.margin>
+                        <Insets top="10.0" />
+                     </VBox.margin>
+                     <children>
+                        <Button fx:id="btnAddPart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleAddPart" styleClass="btn-primary" text="Add Part" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnUpdatePart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleUpdatePart" styleClass="btn-secondary" text="Update" HBox.hgrow="ALWAYS" />
+                     </children>
+                  </HBox>
+                  <HBox spacing="10.0">
+                     <children>
+                        <Button fx:id="btnRestockPart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleRestockPart" styleClass="btn-success" text="Restock (+5)" HBox.hgrow="ALWAYS" />
+                        <Button fx:id="btnDeletePart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleDeletePart" styleClass="btn-danger" text="Delete" HBox.hgrow="ALWAYS" />
+                     </children>
+                  </HBox>
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+   </children>
+</VBox>

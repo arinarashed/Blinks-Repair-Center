@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.ComboBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.RowConstraints?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #FFFFFF;" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+   <children>
+      <!-- TOP BLINKS NAVY HEADER -->
+      <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="login-sidebar">
+         <padding>
+            <Insets bottom="16.0" left="24.0" right="24.0" top="16.0" />
+         </padding>
+         <children>
+            <ImageView fitHeight="28.0" fitWidth="105.0" pickOnBounds="true" preserveRatio="true">
+               <image>
+                  <Image url="@blinks_logo_white_cropped.png" />
+               </image>
+            </ImageView>
+            <Label style="-fx-text-fill: #FFFFFF; -fx-font-size: 18px; -fx-font-weight: bold;" text="Create New Repair Ticket" />
+         </children>
+      </HBox>
+
+      <!-- FORM BODY -->
+      <VBox spacing="14.0" VBox.vgrow="ALWAYS">
+         <padding>
+            <Insets bottom="18.0" left="28.0" right="28.0" top="22.0" />
+         </padding>
+         <children>
+            <GridPane hgap="16.0" vgap="10.0">
+               <columnConstraints>
+                  <ColumnConstraints hgrow="SOMETIMES" percentWidth="50.0" />
+                  <ColumnConstraints hgrow="SOMETIMES" percentWidth="50.0" />
+               </columnConstraints>
+               <rowConstraints>
+                  <RowConstraints />
+                  <RowConstraints />
+                  <RowConstraints />
+                  <RowConstraints />
+                  <RowConstraints />
+                  <RowConstraints />
+               </rowConstraints>
+               <children>
+                  <Label styleClass="kpi-label" text="Customer" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                  <Label styleClass="kpi-label" text="Device (Serial #)" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                  <ComboBox fx:id="cmbCustomer" maxWidth="1.7976931348623157E308" promptText="Select Customer..." GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                  <ComboBox fx:id="cmbDevice" maxWidth="1.7976931348623157E308" promptText="Select Device..." GridPane.columnIndex="1" GridPane.rowIndex="1" />
+
+                  <Label styleClass="kpi-label" text="Lead Technician" GridPane.columnIndex="0" GridPane.rowIndex="2" />
+                  <Label styleClass="kpi-label" text="Initial Status" GridPane.columnIndex="1" GridPane.rowIndex="2" />
+                  <ComboBox fx:id="cmbTechnician" maxWidth="1.7976931348623157E308" promptText="Assign Technician..." GridPane.columnIndex="0" GridPane.rowIndex="3" />
+                  <ComboBox fx:id="cmbStatus" maxWidth="1.7976931348623157E308" promptText="Pending" GridPane.columnIndex="1" GridPane.rowIndex="3" />
+
+                  <Label styleClass="kpi-label" text="Estimated Cost (₪)" GridPane.columnIndex="0" GridPane.rowIndex="4" />
+                  <Label styleClass="kpi-label" text="Labor Cost (₪)" GridPane.columnIndex="1" GridPane.rowIndex="4" />
+                  <TextField fx:id="txtEstimatedCost" promptText="0.00" GridPane.columnIndex="0" GridPane.rowIndex="5" />
+                  <TextField fx:id="txtLaborCost" promptText="0.00" GridPane.columnIndex="1" GridPane.rowIndex="5" />
+               </children>
+            </GridPane>
+
+            <VBox spacing="6.0" VBox.vgrow="ALWAYS">
+               <children>
+                  <Label styleClass="kpi-label" text="Issue Description" />
+                  <TextArea fx:id="txtIssueDescription" prefRowCount="4" promptText="Provide a detailed description of the hardware or software issue..." wrapText="true" VBox.vgrow="ALWAYS" />
+               </children>
+            </VBox>
+
+            <Label styleClass="login-footer" text="6-Month Blinks Technology Repair Warranty Included" />
+         </children>
+      </VBox>
+
+      <!-- FOOTER BAR -->
+      <HBox alignment="CENTER_RIGHT" spacing="12.0" style="-fx-background-color: #F4F7FA; -fx-border-color: #DCE6F0 transparent transparent transparent;">
+         <padding>
+            <Insets bottom="14.0" left="24.0" right="24.0" top="14.0" />
+         </padding>
+         <children>
+            <Button fx:id="btnCancel" mnemonicParsing="false" onAction="#handleCancel" styleClass="btn-secondary" text="Cancel" />
+            <Button fx:id="btnCreateTicket" mnemonicParsing="false" onAction="#handleCreateTicket" styleClass="btn-primary" text="Create Ticket &amp; Print Receipt" />
+         </children>
+      </HBox>
+   </children>
+</VBox>
