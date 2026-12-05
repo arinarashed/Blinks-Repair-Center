@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="TechWorkloadReport"
+              whenNoDataType="AllSectionsNoDetail"
+              pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36">
+
+    <parameter name="EMPLOYEE_ID" class="java.lang.Integer"/>
+    <parameter name="FROM_DATE" class="java.sql.Date"/>
+    <parameter name="TO_DATE" class="java.sql.Date"/>
+    <parameter name="LOGO_STREAM" class="java.io.InputStream"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT t.first_name || ' ' || t.last_name AS tech_name,
+               t.specialization,
+               COUNT(rt.ticket_number) AS total_tickets,
+               COUNT(CASE WHEN rt.status IN ('Completed', 'Delivered') THEN 1 END) AS completed_tickets,
+               COALESCE(SUM(repair_shop.fn_calculate_ticket_total(rt.ticket_number)), 0.00) AS total_revenue
+        FROM repair_shop.technician t
+        LEFT JOIN repair_shop.repair_ticket rt
+               ON t.employee_id = rt.employee_id
+              AND rt.creation_date BETWEEN $P{FROM_DATE} AND $P{TO_DATE}
+        WHERE ($P{EMPLOYEE_ID} IS NULL OR t.employee_id = $P{EMPLOYEE_ID})
+        GROUP BY t.employee_id, t.first_name, t.last_name, t.specialization
+        ORDER BY total_tickets DESC, tech_name ASC
+        ]]>
+    </queryString>
+
+    <field name="tech_name" class="java.lang.String"/>
+    <field name="specialization" class="java.lang.String"/>
+    <field name="total_tickets" class="java.lang.Long"/>
+    <field name="completed_tickets" class="java.lang.Long"/>
+    <field name="total_revenue" class="java.math.BigDecimal"/>
+
+    <title>
+        <band height="86">
+            <image scaleImage="RetainShape" onErrorType="Blank">
+                <reportElement x="0" y="2" width="150" height="36"/>
+                <imageExpression><![CDATA[$P{LOGO_STREAM}]]></imageExpression>
+            </image>
+            <staticText>
+                <reportElement x="0" y="42" width="240" height="14" forecolor="#64748B"/>
+                <textElement><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
+                <text><![CDATA[Repair Center  •  Rafidia, Nablus  •  blinks.ps]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="250" y="0" width="265" height="24" forecolor="#0E4166"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="16" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[TECHNICIAN PERFORMANCE]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="250" y="26" width="265" height="16" forecolor="#64748B"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA["Period: " + $P{FROM_DATE} + "  to  " + $P{TO_DATE}]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement mode="Opaque" x="0" y="64" width="515" height="3" backcolor="#F2C21A"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="30">
+            <rectangle radius="4">
+                <reportElement mode="Opaque" x="0" y="0" width="515" height="28" backcolor="#0E4166"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="10" y="7" width="135" height="15" forecolor="#FFFFFF"/>
+                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[TECHNICIAN]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="148" y="7" width="135" height="15" forecolor="#FFFFFF"/>
+                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[SPECIALIZATION]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="288" y="7" width="60" height="15" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[TICKETS]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="352" y="7" width="68" height="15" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[COMPLETED]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="424" y="7" width="82" height="15" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[REVENUE]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="28">
+            <textField>
+                <reportElement x="10" y="6" width="135" height="16" forecolor="#0E4166"/>
+                <textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <textFieldExpression><![CDATA[$F{tech_name}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="148" y="6" width="135" height="16" forecolor="#475569"/>
+                <textElement><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA[$F{specialization}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="288" y="6" width="60" height="16" forecolor="#1E293B"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA[$F{total_tickets}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="352" y="6" width="68" height="16" forecolor="#1E293B"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA[$F{completed_tickets}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00 'ILS'">
+                <reportElement x="424" y="6" width="82" height="16" forecolor="#0E4166"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <textFieldExpression><![CDATA[$F{total_revenue}]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="27" width="515" height="1" forecolor="#E2E8F0"/>
+            </line>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="28">
+            <line>
+                <reportElement x="0" y="4" width="515" height="1" forecolor="#DCE6F0"/>
+            </line>
+            <staticText>
+                <reportElement x="0" y="10" width="360" height="14" forecolor="#94A3B8"/>
+                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
+                <text><![CDATA[Blinks Technology Repair Center  •  Technician Performance Report]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="415" y="10" width="100" height="14" forecolor="#94A3B8"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+</jasperReport>

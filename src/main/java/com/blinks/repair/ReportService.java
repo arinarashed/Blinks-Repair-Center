@@ -58,6 +58,7 @@ public class ReportService {
 
         try (Connection conn = DBConnection.getConnection()) {
             JasperReport jasperReport = JasperCompileManager.compileReport(stream);
+            params.put("LOGO_STREAM", ReportService.class.getResourceAsStream("/com/blinks/repair/blinks_logo_navy_cropped.png"));
             JasperPrint jasperPrint = JasperFillManager.fillReport(jasperReport, params, conn);
 
             File outFile = new File(System.getProperty("user.home"), outputFileName);

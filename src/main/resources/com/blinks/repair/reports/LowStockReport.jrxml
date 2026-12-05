@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
+              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
+              name="LowStockReport"
+              whenNoDataType="AllSectionsNoDetail"
+              pageWidth="595" pageHeight="842" columnWidth="515"
+              leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36">
+
+    <parameter name="STOCK_THRESHOLD" class="java.lang.Integer"/>
+    <parameter name="LOGO_STREAM" class="java.io.InputStream"/>
+
+    <queryString>
+        <![CDATA[
+        SELECT part_id,
+               part_name,
+               unit_price,
+               stock_quantity
+        FROM repair_shop.spare_part
+        WHERE stock_quantity < $P{STOCK_THRESHOLD}
+        ORDER BY stock_quantity ASC, part_name ASC
+        ]]>
+    </queryString>
+
+    <field name="part_id" class="java.lang.Integer"/>
+    <field name="part_name" class="java.lang.String"/>
+    <field name="unit_price" class="java.math.BigDecimal"/>
+    <field name="stock_quantity" class="java.lang.Integer"/>
+
+    <variable name="LOW_COUNT" class="java.lang.Integer" calculation="Count">
+        <variableExpression><![CDATA[$F{part_id}]]></variableExpression>
+    </variable>
+
+    <title>
+        <band height="86">
+            <image scaleImage="RetainShape" onErrorType="Blank">
+                <reportElement x="0" y="2" width="150" height="36"/>
+                <imageExpression><![CDATA[$P{LOGO_STREAM}]]></imageExpression>
+            </image>
+            <staticText>
+                <reportElement x="0" y="42" width="240" height="14" forecolor="#64748B"/>
+                <textElement><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
+                <text><![CDATA[Repair Center  •  Rafidia, Nablus  •  blinks.ps]]></text>
+            </staticText>
+
+            <staticText>
+                <reportElement x="260" y="0" width="255" height="24" forecolor="#DC2626"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="16" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[LOW STOCK INVENTORY ALERT]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="260" y="26" width="255" height="16" forecolor="#64748B"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA["Showing spare parts with fewer than " + $P{STOCK_THRESHOLD} + " units"]]></textFieldExpression>
+            </textField>
+
+            <rectangle>
+                <reportElement mode="Opaque" x="0" y="64" width="515" height="3" backcolor="#F2C21A"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+        </band>
+    </title>
+
+    <columnHeader>
+        <band height="30">
+            <rectangle radius="4">
+                <reportElement mode="Opaque" x="0" y="0" width="515" height="28" backcolor="#0E4166"/>
+                <graphicElement><pen lineWidth="0.0"/></graphicElement>
+            </rectangle>
+            <staticText>
+                <reportElement x="12" y="7" width="55" height="15" forecolor="#FFFFFF"/>
+                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[PART ID]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="72" y="7" width="240" height="15" forecolor="#FFFFFF"/>
+                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[SPARE PART NAME]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="318" y="7" width="95" height="15" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[UNIT PRICE]]></text>
+            </staticText>
+            <staticText>
+                <reportElement x="420" y="7" width="85" height="15" forecolor="#FFFFFF"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <text><![CDATA[IN STOCK]]></text>
+            </staticText>
+        </band>
+    </columnHeader>
+
+    <detail>
+        <band height="28">
+            <textField>
+                <reportElement x="12" y="6" width="55" height="16" forecolor="#64748B"/>
+                <textElement><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA["#" + $F{part_id}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="72" y="6" width="240" height="16" forecolor="#1E293B"/>
+                <textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <textFieldExpression><![CDATA[$F{part_name}]]></textFieldExpression>
+            </textField>
+            <textField pattern="#,##0.00 'ILS'">
+                <reportElement x="318" y="6" width="95" height="16" forecolor="#475569"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression>
+            </textField>
+            <textField>
+                <reportElement x="420" y="6" width="85" height="16" forecolor="#DC2626"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <textFieldExpression><![CDATA[$F{stock_quantity} + " units"]]></textFieldExpression>
+            </textField>
+            <line>
+                <reportElement x="0" y="27" width="515" height="1" forecolor="#E2E8F0"/>
+            </line>
+        </band>
+    </detail>
+
+    <pageFooter>
+        <band height="28">
+            <line>
+                <reportElement x="0" y="4" width="515" height="1" forecolor="#DCE6F0"/>
+            </line>
+            <staticText>
+                <reportElement x="0" y="10" width="380" height="14" forecolor="#94A3B8"/>
+                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
+                <text><![CDATA[Blinks Technology Repair Center  •  Restock Recommended for Listed Items]]></text>
+            </staticText>
+            <textField>
+                <reportElement x="415" y="10" width="100" height="14" forecolor="#94A3B8"/>
+                <textElement textAlignment="Right"><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
+                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+            </textField>
+        </band>
+    </pageFooter>
+
+    <summary>
+        <band height="56">
+            <rectangle radius="6">
+                <reportElement mode="Opaque" x="0" y="14" width="515" height="34" backcolor="#F8FAFC"/>
+                <graphicElement><pen lineWidth="0.75" lineColor="#DCE6F0"/></graphicElement>
+            </rectangle>
+            <textField>
+                <reportElement x="14" y="23" width="485" height="16" forecolor="#0E4166"/>
+                <textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
+                <textFieldExpression><![CDATA["Items Requiring Restock: " + ($V{LOW_COUNT} == null ? 0 : $V{LOW_COUNT})]]></textFieldExpression>
+            </textField>
+        </band>
+    </summary>
+</jasperReport>

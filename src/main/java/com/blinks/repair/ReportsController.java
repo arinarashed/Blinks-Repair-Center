@@ -86,6 +86,11 @@ public class ReportsController {
             }
             chartRepairsByDevice.getData().clear();
             chartRepairsByDevice.getData().add(series);
+            for (XYChart.Data<String, Number> d : series.getData()) {
+                if (d.getNode() != null) {
+                    d.getNode().setStyle("-fx-bar-fill: #0E4166; -fx-background-color: #0E4166; -fx-background-radius: 6 6 0 0;");
+                }
+            }
         } catch (Exception e) {
             e.printStackTrace();
         }
