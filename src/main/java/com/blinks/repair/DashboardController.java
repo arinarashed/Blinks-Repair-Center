@@ -8,7 +8,10 @@ import javafx.scene.control.Alert;
 import javafx.scene.control.Label;
 import javafx.scene.control.TableColumn;
 import javafx.scene.control.TableView;
-
+import javafx.fxml.FXMLLoader;
+import javafx.scene.Scene;
+import javafx.stage.Modality;
+import javafx.stage.Stage;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -65,7 +68,7 @@ public class DashboardController {
                 "c.first_name || ' ' || c.last_name AS customer_name, " +
                 "d.brand || ' ' || d.model AS device_name, " +
                 "t.first_name || ' ' || t.last_name AS tech_name, " +
-                "rt.status, rt.estimated_cost " +
+                "rt.status, repair_shop.fn_calculate_ticket_total(rt.ticket_number) AS estimated_cost " +
                 "FROM repair_ticket rt " +
                 "JOIN device d ON rt.serial_number = d.serial_number " +
                 "JOIN customer c ON d.customer_id = c.customer_id " +
@@ -93,20 +96,31 @@ public class DashboardController {
 
     @FXML
     private void handleNewTicket() {
-        Alert info = new Alert(Alert.AlertType.INFORMATION);
-        info.setTitle("New Repair Ticket");
-        info.setHeaderText(null);
-        info.setContentText("New Ticket popup will connect here next!");
-        info.showAndWait();
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("NewTicketDialog.fxml"));
+            Scene scene = new Scene(loader.load());
+            scene.getStylesheets().add(getClass().getResource("blinks_theme.css").toExternalForm());
+
+            Stage dialog = new Stage();
+            dialog.setTitle("New Repair Ticket — Blinks Technology");
+            dialog.initModality(Modality.APPLICATION_MODAL);
+            dialog.setResizable(false);
+            dialog.setScene(scene);
+            dialog.showAndWait();
+
+            NewTicketDialogController ctrl = loader.getController();
+            if (ctrl.isTicketCreated()) {
+                loadKpis();
+                loadRecentTickets();
+            }
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 
     @FXML
     private void handlePrintSummary() {
-        Alert info = new Alert(Alert.AlertType.INFORMATION);
-        info.setTitle("Print Shop Summary");
-        info.setHeaderText(null);
-        info.setContentText("JasperReports PDF export will connect here on Day 6!");
-        info.showAndWait();
+        ReportService.exportRevenueReport(null, null);
     }
 
     public static class TicketSummary {

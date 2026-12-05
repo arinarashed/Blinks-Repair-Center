@@ -15,7 +15,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="750.0" prefWidth="970.0" spacing="16.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox prefHeight="750.0" prefWidth="970.0" spacing="16.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.TicketsController">
    <padding>
       <Insets bottom="22.0" left="28.0" right="28.0" top="24.0" />
    </padding>
@@ -48,7 +48,7 @@
                         <TableColumn fx:id="colSerialNo" prefWidth="115.0" text="Serial #" />
                         <TableColumn fx:id="colTechnician" prefWidth="115.0" text="Technician" />
                         <TableColumn fx:id="colStatus" prefWidth="105.0" text="Status" />
-                        <TableColumn fx:id="colEstCost" prefWidth="95.0" text="Est. Cost (₪)" />
+                        <TableColumn fx:id="colEstCost" prefWidth="95.0" text="Total (₪)" />
                      </columns>
                      <columnResizePolicy>
                         <TableView fx:constant="CONSTRAINED_RESIZE_POLICY" />
@@ -123,9 +123,9 @@
                         </TableView>
                         <HBox alignment="CENTER_LEFT" spacing="8.0">
                            <children>
-                              <ComboBox fx:id="cmbSparePart" maxWidth="1.7976931348623157E308" promptText="Pick part..." HBox.hgrow="ALWAYS" />
-                              <TextField fx:id="txtPartQty" prefWidth="52.0" promptText="Qty" text="1" />
-                              <Button fx:id="btnAddPart" mnemonicParsing="false" onAction="#handleAddPartToTicket" styleClass="btn-success" text="+ Add" />
+                              <ComboBox fx:id="cmbSparePart" maxWidth="1.7976931348623157E308" minWidth="0.0" prefWidth="175.0" promptText="Pick part..." HBox.hgrow="ALWAYS" />
+                              <TextField fx:id="txtPartQty" minWidth="54.0" prefWidth="54.0" promptText="Qty" style="-fx-padding: 6 8 6 8;" text="1" />
+                              <Button fx:id="btnAddPart" minWidth="74.0" mnemonicParsing="false" onAction="#handleAddPartToTicket" prefWidth="74.0" styleClass="btn-success" text="+ Add" />
                            </children>
                         </HBox>
                         <HBox alignment="CENTER_LEFT" spacing="10.0">

@@ -1,0 +1,139 @@
+package com.blinks.repair;
+
+import javafx.collections.FXCollections;
+import javafx.collections.ObservableList;
+import javafx.fxml.FXML;
+import javafx.scene.chart.BarChart;
+import javafx.scene.chart.XYChart;
+import javafx.scene.control.Alert;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.DatePicker;
+import javafx.scene.control.TextField;
+
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.time.LocalDate;
+
+public class ReportsController {
+
+    @FXML private DatePicker dpFromDate;
+    @FXML private DatePicker dpToDate;
+    @FXML private ComboBox<ChoiceItem> cmbReportTicket;
+    @FXML private TextField txtStockThreshold;
+    @FXML private ComboBox<ChoiceItem> cmbReportTech;
+    @FXML private BarChart<String, Number> chartRepairsByDevice;
+
+    @FXML
+    public void initialize() {
+        dpFromDate.setValue(LocalDate.now().minusMonths(1));
+        dpToDate.setValue(LocalDate.now());
+        txtStockThreshold.setText("5");
+
+        loadTicketsDropdown();
+        loadTechniciansDropdown();
+        loadRepairsByDeviceChart();
+    }
+
+    private void loadTicketsDropdown() {
+        ObservableList<ChoiceItem> list = FXCollections.observableArrayList();
+        String sql = "SELECT rt.ticket_number, '#' || rt.ticket_number || ' — ' || d.brand || ' ' || d.model AS label " +
+                "FROM repair_ticket rt JOIN device d ON rt.serial_number = d.serial_number " +
+                "ORDER BY rt.ticket_number DESC";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new ChoiceItem(rs.getInt("ticket_number"), rs.getString("label")));
+            }
+            cmbReportTicket.setItems(list);
+            if (!list.isEmpty()) cmbReportTicket.setValue(list.get(0));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void loadTechniciansDropdown() {
+        ObservableList<ChoiceItem> list = FXCollections.observableArrayList();
+        list.add(new ChoiceItem(null, "All Technicians"));
+        String sql = "SELECT employee_id, first_name || ' ' || last_name AS label FROM technician ORDER BY first_name";
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                list.add(new ChoiceItem(rs.getInt("employee_id"), rs.getString("label")));
+            }
+            cmbReportTech.setItems(list);
+            cmbReportTech.setValue(list.get(0));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    private void loadRepairsByDeviceChart() {
+        XYChart.Series<String, Number> series = new XYChart.Series<>();
+        series.setName("Tickets");
+
+        String sql = "SELECT d.device_type, COUNT(*) AS ticket_count " +
+                "FROM repair_ticket rt JOIN device d ON rt.serial_number = d.serial_number " +
+                "GROUP BY d.device_type ORDER BY ticket_count DESC";
+
+        try (Connection conn = DBConnection.getConnection();
+             PreparedStatement ps = conn.prepareStatement(sql);
+             ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                series.getData().add(new XYChart.Data<>(rs.getString("device_type"), rs.getInt("ticket_count")));
+            }
+            chartRepairsByDevice.getData().clear();
+            chartRepairsByDevice.getData().add(series);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+
+    @FXML
+    private void handleGenerateInvoice() {
+        ChoiceItem ticket = cmbReportTicket.getValue();
+        if (ticket == null || ticket.id == null) {
+            showAlert("Select a ticket first.");
+            return;
+        }
+        ReportService.exportTicketInvoice(ticket.id);
+    }
+
+    @FXML
+    private void handleGenerateRevenueReport() {
+        ReportService.exportRevenueReport(dpFromDate.getValue(), dpToDate.getValue());
+    }
+
+    @FXML
+    private void handleGenerateLowStockReport() {
+        int threshold = 5;
+        try {
+            threshold = Integer.parseInt(txtStockThreshold.getText().trim());
+        } catch (NumberFormatException ignored) {}
+        ReportService.exportLowStockReport(threshold);
+    }
+
+    @FXML
+    private void handleGenerateTechReport() {
+        ChoiceItem tech = cmbReportTech.getValue();
+        Integer empId = (tech != null) ? tech.id : null;
+        ReportService.exportTechReport(empId, dpFromDate.getValue(), dpToDate.getValue());
+    }
+
+    private void showAlert(String msg) {
+        Alert alert = new Alert(Alert.AlertType.WARNING);
+        alert.setTitle("Reports");
+        alert.setHeaderText(null);
+        alert.setContentText(msg);
+        alert.showAndWait();
+    }
+
+    public static class ChoiceItem {
+        final Integer id;
+        final String label;
+        public ChoiceItem(Integer id, String label) { this.id = id; this.label = label; }
+        @Override public String toString() { return label; }
+    }
+}

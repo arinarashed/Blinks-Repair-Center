@@ -14,7 +14,7 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #FFFFFF;" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+<VBox prefHeight="540.0" prefWidth="640.0" style="-fx-background-color: #FFFFFF;" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.NewTicketDialogController">
    <children>
       <!-- TOP BLINKS NAVY HEADER -->
       <HBox alignment="CENTER_LEFT" spacing="16.0" styleClass="login-sidebar">
