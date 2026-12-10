@@ -47,7 +47,7 @@
         <band height="86">
             <image scaleImage="RetainShape" onErrorType="Blank">
                 <reportElement x="0" y="2" width="150" height="36"/>
-                <imageExpression><![CDATA[$P{LOGO_STREAM}]]></imageExpression>
+                <imageExpression><![CDATA[$P{LOGO_STREAM} != null ? $P{LOGO_STREAM} : "blinks_logo_navy_cropped.png"]]></imageExpression>
             </image>
             <staticText>
                 <reportElement x="0" y="42" width="240" height="14" forecolor="#64748B"/>
