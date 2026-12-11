@@ -153,11 +153,7 @@ public class NewTicketDialogController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.showAndWait();
+        UserSession.showAlert(type, title, msg);
     }
 
     public static class ChoiceItem {

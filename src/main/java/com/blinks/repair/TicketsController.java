@@ -302,12 +302,7 @@ public class TicketsController {
             showAlert(Alert.AlertType.WARNING, "No Selection", "Select a ticket to delete.");
             return;
         }
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION);
-        confirm.setTitle("Delete Ticket");
-        confirm.setHeaderText("Delete Ticket #" + selectedTicket.ticketNo + "?");
-        confirm.setContentText("This will also remove any spare parts attached to this ticket.");
-        Optional<ButtonType> result = confirm.showAndWait();
-        if (!result.isPresent() || result.get() != ButtonType.OK) return;
+        if (!UserSession.showConfirm("Delete Ticket", "Delete Ticket #" + selectedTicket.ticketNo + "? This will also remove any spare parts attached to it.")) return;
 
         String sql = "DELETE FROM repair_ticket WHERE ticket_number = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -450,14 +445,7 @@ public class TicketsController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String msg) {
-        if (msg != null) {
-            msg = msg.split("\\r?\\n")[0].replaceFirst("^ERROR:\\s*", "");
-        }
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.showAndWait();
+        UserSession.showAlert(type, title, msg);
     }
 
     public static class TicketRow {

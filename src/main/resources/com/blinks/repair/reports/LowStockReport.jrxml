@@ -1,152 +1,171 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
-              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
-              name="LowStockReport"
-              whenNoDataType="AllSectionsNoDetail"
-              pageWidth="595" pageHeight="842" columnWidth="515"
-              leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36">
-
-    <parameter name="STOCK_THRESHOLD" class="java.lang.Integer"/>
-    <parameter name="LOGO_STREAM" class="java.io.InputStream"/>
-
-    <queryString>
-        <![CDATA[
-        SELECT part_id,
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="LowStockReport" pageWidth="595" pageHeight="842" whenNoDataType="AllSectionsNoDetail" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36" uuid="c7a89a52-288d-4d20-81ab-859a9ebab81e">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BlinksPostgres"/>
+	<parameter name="STOCK_THRESHOLD" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[10]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LOGO_STREAM" class="java.io.InputStream"/>
+	<queryString>
+		<![CDATA[SELECT part_id,
                part_name,
                unit_price,
                stock_quantity
         FROM repair_shop.spare_part
         WHERE stock_quantity < $P{STOCK_THRESHOLD}
-        ORDER BY stock_quantity ASC, part_name ASC
-        ]]>
-    </queryString>
-
-    <field name="part_id" class="java.lang.Integer"/>
-    <field name="part_name" class="java.lang.String"/>
-    <field name="unit_price" class="java.math.BigDecimal"/>
-    <field name="stock_quantity" class="java.lang.Integer"/>
-
-    <variable name="LOW_COUNT" class="java.lang.Integer" calculation="Count">
-        <variableExpression><![CDATA[$F{part_id}]]></variableExpression>
-    </variable>
-
-    <title>
-        <band height="86">
-            <image scaleImage="RetainShape" onErrorType="Blank">
-                <reportElement x="0" y="2" width="150" height="36"/>
-                <imageExpression><![CDATA[$P{LOGO_STREAM} != null ? $P{LOGO_STREAM} : "blinks_logo_navy_cropped.png"]]></imageExpression>
-            </image>
-            <staticText>
-                <reportElement x="0" y="42" width="240" height="14" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Repair Center  •  Rafidia, Nablus  •  blinks.ps]]></text>
-            </staticText>
-
-            <staticText>
-                <reportElement x="260" y="0" width="255" height="24" forecolor="#DC2626"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="16" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[LOW STOCK INVENTORY ALERT]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="260" y="26" width="255" height="16" forecolor="#64748B"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA["Showing spare parts with fewer than " + $P{STOCK_THRESHOLD} + " units"]]></textFieldExpression>
-            </textField>
-
-            <rectangle>
-                <reportElement mode="Opaque" x="0" y="64" width="515" height="3" backcolor="#F2C21A"/>
-                <graphicElement><pen lineWidth="0.0"/></graphicElement>
-            </rectangle>
-        </band>
-    </title>
-
-    <columnHeader>
-        <band height="30">
-            <rectangle radius="4">
-                <reportElement mode="Opaque" x="0" y="0" width="515" height="28" backcolor="#0E4166"/>
-                <graphicElement><pen lineWidth="0.0"/></graphicElement>
-            </rectangle>
-            <staticText>
-                <reportElement x="12" y="7" width="55" height="15" forecolor="#FFFFFF"/>
-                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[PART ID]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="72" y="7" width="240" height="15" forecolor="#FFFFFF"/>
-                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[SPARE PART NAME]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="318" y="7" width="95" height="15" forecolor="#FFFFFF"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[UNIT PRICE]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="420" y="7" width="85" height="15" forecolor="#FFFFFF"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[IN STOCK]]></text>
-            </staticText>
-        </band>
-    </columnHeader>
-
-    <detail>
-        <band height="28">
-            <textField>
-                <reportElement x="12" y="6" width="55" height="16" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA["#" + $F{part_id}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="72" y="6" width="240" height="16" forecolor="#1E293B"/>
-                <textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{part_name}]]></textFieldExpression>
-            </textField>
-            <textField pattern="#,##0.00 'ILS'">
-                <reportElement x="318" y="6" width="95" height="16" forecolor="#475569"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="420" y="6" width="85" height="16" forecolor="#DC2626"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{stock_quantity} + " units"]]></textFieldExpression>
-            </textField>
-            <line>
-                <reportElement x="0" y="27" width="515" height="1" forecolor="#E2E8F0"/>
-            </line>
-        </band>
-    </detail>
-
-    <pageFooter>
-        <band height="28">
-            <line>
-                <reportElement x="0" y="4" width="515" height="1" forecolor="#DCE6F0"/>
-            </line>
-            <staticText>
-                <reportElement x="0" y="10" width="380" height="14" forecolor="#94A3B8"/>
-                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Blinks Technology Repair Center  •  Restock Recommended for Listed Items]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="415" y="10" width="100" height="14" forecolor="#94A3B8"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
-            </textField>
-        </band>
-    </pageFooter>
-
-    <summary>
-        <band height="56">
-            <rectangle radius="6">
-                <reportElement mode="Opaque" x="0" y="14" width="515" height="34" backcolor="#F8FAFC"/>
-                <graphicElement><pen lineWidth="0.75" lineColor="#DCE6F0"/></graphicElement>
-            </rectangle>
-            <textField>
-                <reportElement x="14" y="23" width="485" height="16" forecolor="#0E4166"/>
-                <textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA["Items Requiring Restock: " + ($V{LOW_COUNT} == null ? 0 : $V{LOW_COUNT})]]></textFieldExpression>
-            </textField>
-        </band>
-    </summary>
+        ORDER BY stock_quantity ASC, part_name ASC]]>
+	</queryString>
+	<field name="part_id" class="java.lang.Integer"/>
+	<field name="part_name" class="java.lang.String"/>
+	<field name="unit_price" class="java.math.BigDecimal"/>
+	<field name="stock_quantity" class="java.lang.Integer"/>
+	<variable name="LOW_COUNT" class="java.lang.Integer" calculation="Count">
+		<variableExpression><![CDATA[$F{part_id}]]></variableExpression>
+	</variable>
+	<title>
+		<band height="86">
+			<image scaleImage="RetainShape" onErrorType="Blank">
+				<reportElement x="0" y="2" width="150" height="36" uuid="1c94ff1b-76f6-4edd-b8b2-71ea45934cd7"/>
+				<imageExpression><![CDATA[$P{LOGO_STREAM} != null ? $P{LOGO_STREAM} : "blinks_logo_navy_cropped.png"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="0" y="42" width="240" height="14" forecolor="#64748B" uuid="d9d515f1-1dbe-42fe-8fe0-dbd5f19b4086"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Repair Center  •  Rafidia, Nablus  •  blinks.ps]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="260" y="0" width="255" height="24" forecolor="#DC2626" uuid="3da95ce4-5598-4f7f-baab-4a0746174c7c"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="16" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[LOW STOCK INVENTORY ALERT]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="260" y="26" width="255" height="16" forecolor="#64748B" uuid="d2516699-0f12-479d-bedb-30d7b4d2d24e"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Showing spare parts with fewer than " + $P{STOCK_THRESHOLD} + " units"]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Opaque" x="0" y="64" width="515" height="3" backcolor="#F2C21A" uuid="5a75131e-29d3-45f7-a89c-060c94c10d33"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="30">
+			<rectangle radius="4">
+				<reportElement mode="Opaque" x="0" y="0" width="515" height="28" backcolor="#0E4166" uuid="2a7a265b-e7e9-4092-a2a8-748a3e852858"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="12" y="7" width="55" height="15" forecolor="#FFFFFF" uuid="ac66b587-6ebc-4707-8af2-aea2a7c03cc3"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[PART ID]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="72" y="7" width="240" height="15" forecolor="#FFFFFF" uuid="ebf25729-438b-4363-917e-529999a8da38"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[SPARE PART NAME]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="318" y="7" width="95" height="15" forecolor="#FFFFFF" uuid="4bc88131-9ff0-470a-8a66-ed8a3c19be73"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[UNIT PRICE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="420" y="7" width="85" height="15" forecolor="#FFFFFF" uuid="5fed769b-4d6c-43fd-9363-ea6d1e0713b7"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[IN STOCK]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="28">
+			<textField>
+				<reportElement x="12" y="6" width="55" height="16" forecolor="#64748B" uuid="8b0de998-78c9-42d2-9b18-aee1705139a6"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["#" + $F{part_id}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="72" y="6" width="240" height="16" forecolor="#1E293B" uuid="193b8933-96c2-41fa-99f6-93cfab31b345"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{part_name}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00 &apos;ILS&apos;">
+				<reportElement x="318" y="6" width="95" height="16" forecolor="#475569" uuid="714f02d9-a297-42bd-8244-f355952e5269"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="420" y="6" width="85" height="16" forecolor="#DC2626" uuid="580024d8-e047-40b5-bc88-0fd9df0b7fa8"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{stock_quantity} + " units"]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="27" width="515" height="1" forecolor="#E2E8F0" uuid="7c85eb3c-1b13-42e0-8733-701a932f65a6"/>
+			</line>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="28">
+			<line>
+				<reportElement x="0" y="4" width="515" height="1" forecolor="#DCE6F0" uuid="72f67a58-6e90-46fb-b94f-80b21242c8ea"/>
+			</line>
+			<staticText>
+				<reportElement x="0" y="10" width="380" height="14" forecolor="#94A3B8" uuid="998febee-f40a-4a09-8f97-57a8ab8683cd"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Blinks Technology Repair Center  •  Restock Recommended for Listed Items]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="415" y="10" width="100" height="14" forecolor="#94A3B8" uuid="15f090c3-e494-4a7b-9446-5a257e1dd787"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Page " + $V{PAGE_NUMBER}]]></textFieldExpression>
+			</textField>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="56">
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="0" y="14" width="515" height="34" backcolor="#F8FAFC" uuid="4328ce88-c2da-4cf5-8607-3194b64f76f4"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DCE6F0"/>
+				</graphicElement>
+			</rectangle>
+			<textField>
+				<reportElement x="14" y="23" width="485" height="16" forecolor="#0E4166" uuid="12a85f3d-807c-475a-b435-5fcc97cc7d42"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Items Requiring Restock: " + ($V{LOW_COUNT} == null ? 0 : $V{LOW_COUNT})]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
 </jasperReport>

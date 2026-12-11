@@ -19,6 +19,7 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
+        applyRolePermissions();
         showDashboard();
     }
 
@@ -73,6 +74,7 @@ public class MainLayoutController {
 
     @FXML
     private void handleLogout() {
+        UserSession.clear();
         try {
             FXMLLoader loader = new FXMLLoader(getClass().getResource("LoginView_Blinks.fxml"));
             Scene scene = new Scene(loader.load(), 840, 500);
@@ -85,5 +87,14 @@ public class MainLayoutController {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void applyRolePermissions() {
+        boolean isTech = "Technician".equalsIgnoreCase(UserSession.role);
+        // Technicians cannot view staff salaries or shop financial reports
+        btnTechnicians.setVisible(!isTech);
+        btnTechnicians.setManaged(!isTech);
+        btnReports.setVisible(!isTech);
+        btnReports.setManaged(!isTech);
     }
 }

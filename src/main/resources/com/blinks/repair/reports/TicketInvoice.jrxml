@@ -1,19 +1,13 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports"
-              xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-              xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd"
-              name="TicketInvoice"
-              pageWidth="595" pageHeight="842" columnWidth="515"
-              leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36">
-
-    <parameter name="TICKET_ID" class="java.lang.Integer">
-        <defaultValueExpression><![CDATA[1006]]></defaultValueExpression>
-    </parameter>
-    <parameter name="LOGO_STREAM" class="java.io.InputStream"/>
-
-    <queryString>
-        <![CDATA[
-        SELECT rt.ticket_number,
+<!-- Created with Jaspersoft Studio version 6.21.5.final using JasperReports Library version 6.21.5-74d586df47b25dbd05bd0957999819196e59934a  -->
+<jasperReport xmlns="http://jasperreports.sourceforge.net/jasperreports" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://jasperreports.sourceforge.net/jasperreports http://jasperreports.sourceforge.net/xsd/jasperreport.xsd" name="TicketInvoice" pageWidth="595" pageHeight="842" columnWidth="515" leftMargin="40" rightMargin="40" topMargin="36" bottomMargin="36" uuid="b2a249f8-9d95-480a-8300-55efe7877f09">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="BlinksPostgres"/>
+	<parameter name="TICKET_ID" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[1006]]></defaultValueExpression>
+	</parameter>
+	<parameter name="LOGO_STREAM" class="java.io.InputStream"/>
+	<queryString>
+		<![CDATA[SELECT rt.ticket_number,
                rt.creation_date,
                rt.status,
                rt.issue_description,
@@ -36,261 +30,314 @@
         LEFT JOIN repair_shop.ticket_part tp ON rt.ticket_number = tp.ticket_number
         LEFT JOIN repair_shop.spare_part sp ON tp.part_id = sp.part_id
         WHERE rt.ticket_number = $P{TICKET_ID}
-        ORDER BY sp.part_name
-        ]]>
-    </queryString>
-
-    <field name="ticket_number" class="java.lang.Integer"/>
-    <field name="creation_date" class="java.sql.Date"/>
-    <field name="status" class="java.lang.String"/>
-    <field name="issue_description" class="java.lang.String"/>
-    <field name="labor_cost" class="java.math.BigDecimal"/>
-    <field name="grand_total" class="java.math.BigDecimal"/>
-    <field name="customer_name" class="java.lang.String"/>
-    <field name="customer_phone" class="java.lang.String"/>
-    <field name="customer_email" class="java.lang.String"/>
-    <field name="device_name" class="java.lang.String"/>
-    <field name="serial_number" class="java.lang.String"/>
-    <field name="technician_name" class="java.lang.String"/>
-    <field name="part_name" class="java.lang.String"/>
-    <field name="quantity_used" class="java.lang.Integer"/>
-    <field name="unit_price" class="java.math.BigDecimal"/>
-    <field name="line_total" class="java.math.BigDecimal"/>
-
-    <title>
-        <band height="252">
-            <!-- Real Blinks Navy Logo -->
-            <image scaleImage="RetainShape" onErrorType="Blank">
-                <reportElement x="0" y="2" width="155" height="38"/>
-                <imageExpression><![CDATA[$P{LOGO_STREAM} != null ? $P{LOGO_STREAM} : "blinks_logo_navy_cropped.png"]]></imageExpression>
-            </image>
-            <staticText>
-                <reportElement x="0" y="44" width="260" height="15" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Repair Center  •  Rafidia, Nablus  •  blinks.ps]]></text>
-            </staticText>
-
-            <!-- Right Invoice Title & Ticket Badge -->
-            <staticText>
-                <reportElement x="335" y="0" width="180" height="26" forecolor="#0E4166"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="20" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[INVOICE]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="335" y="27" width="180" height="16" forecolor="#D4A000"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA["Ticket #" + $F{ticket_number}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="335" y="44" width="180" height="15" forecolor="#64748B"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA["Issued: " + $F{creation_date}]]></textFieldExpression>
-            </textField>
-
-            <!-- Gold Accent Divider -->
-            <rectangle>
-                <reportElement mode="Opaque" x="0" y="66" width="515" height="3" backcolor="#F2C21A"/>
-                <graphicElement><pen lineWidth="0.0"/></graphicElement>
-            </rectangle>
-
-            <!-- Left Rounded Card: Customer & Device -->
-            <rectangle radius="6">
-                <reportElement mode="Opaque" x="0" y="82" width="250" height="96" backcolor="#F8FAFC"/>
-                <graphicElement><pen lineWidth="0.75" lineColor="#DCE6F0"/></graphicElement>
-            </rectangle>
-            <staticText>
-                <reportElement x="12" y="90" width="226" height="14" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[CUSTOMER & DEVICE]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="12" y="106" width="226" height="17" forecolor="#0E4166"/>
-                <textElement><font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{customer_name}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="12" y="124" width="226" height="14" forecolor="#475569"/>
-                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA[$F{customer_phone} + "  •  " + $F{customer_email}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="12" y="142" width="226" height="15" forecolor="#1E293B"/>
-                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA["Device: " + $F{device_name}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="12" y="158" width="226" height="14" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA["Serial #: " + $F{serial_number}]]></textFieldExpression>
-            </textField>
-
-            <!-- Right Rounded Card: Service Details -->
-            <rectangle radius="6">
-                <reportElement mode="Opaque" x="265" y="82" width="250" height="96" backcolor="#F8FAFC"/>
-                <graphicElement><pen lineWidth="0.75" lineColor="#DCE6F0"/></graphicElement>
-            </rectangle>
-            <staticText>
-                <reportElement x="277" y="90" width="226" height="14" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[SERVICE SUMMARY]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="277" y="106" width="226" height="17" forecolor="#0E4166"/>
-                <textElement><font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{technician_name}]]></textFieldExpression>
-            </textField>
-            <staticText>
-                <reportElement x="277" y="124" width="226" height="14" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Lead Repair Technician]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="277" y="142" width="226" height="15" forecolor="#1E293B"/>
-                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA["Status: " + $F{status}]]></textFieldExpression>
-            </textField>
-            <staticText>
-                <reportElement x="277" y="158" width="226" height="14" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Warranty: 6-Month Blinks Coverage]]></text>
-            </staticText>
-
-            <!-- Reported Issue Card -->
-            <rectangle radius="6">
-                <reportElement mode="Opaque" x="0" y="190" width="515" height="48" backcolor="#FFFFFF"/>
-                <graphicElement><pen lineWidth="0.75" lineColor="#DCE6F0"/></graphicElement>
-            </rectangle>
-            <staticText>
-                <reportElement x="12" y="196" width="490" height="13" forecolor="#0E4166"/>
-                <textElement><font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[REPORTED ISSUE]]></text>
-            </staticText>
-            <textField>
-                <reportElement x="12" y="211" width="490" height="22" forecolor="#334155"/>
-                <textElement><font fontName="SansSerif" size="9" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA[$F{issue_description}]]></textFieldExpression>
-            </textField>
-        </band>
-    </title>
-
-    <columnHeader>
-        <band height="30">
-            <rectangle radius="4">
-                <reportElement mode="Opaque" x="0" y="0" width="515" height="28" backcolor="#0E4166"/>
-                <graphicElement><pen lineWidth="0.0"/></graphicElement>
-            </rectangle>
-            <staticText>
-                <reportElement x="12" y="7" width="255" height="15" forecolor="#FFFFFF"/>
-                <textElement><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[SPARE PART / ITEM]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="270" y="7" width="50" height="15" forecolor="#FFFFFF"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[QTY]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="325" y="7" width="88" height="15" forecolor="#FFFFFF"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[UNIT PRICE]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="418" y="7" width="85" height="15" forecolor="#FFFFFF"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[SUBTOTAL]]></text>
-            </staticText>
-        </band>
-    </columnHeader>
-
-    <detail>
-        <band height="28">
-            <textField>
-                <reportElement x="12" y="6" width="255" height="16" forecolor="#1E293B"/>
-                <textElement><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA[$F{part_name}]]></textFieldExpression>
-            </textField>
-            <textField>
-                <reportElement x="270" y="6" width="50" height="16" forecolor="#475569"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA[$F{quantity_used}]]></textFieldExpression>
-            </textField>
-            <textField pattern="#,##0.00 'ILS'">
-                <reportElement x="325" y="6" width="88" height="16" forecolor="#475569"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
-                <textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression>
-            </textField>
-            <textField pattern="#,##0.00 'ILS'">
-                <reportElement x="418" y="6" width="85" height="16" forecolor="#0E4166"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{line_total}]]></textFieldExpression>
-            </textField>
-            <line>
-                <reportElement x="0" y="27" width="515" height="1" forecolor="#E2E8F0"/>
-            </line>
-        </band>
-    </detail>
-
-    <pageFooter>
-        <band height="54">
-            <line>
-                <reportElement x="0" y="4" width="515" height="1" forecolor="#DCE6F0"/>
-            </line>
-            <staticText>
-                <reportElement x="0" y="14" width="240" height="15" forecolor="#64748B"/>
-                <textElement><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Customer Signature: ___________________________]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="275" y="14" width="240" height="15" forecolor="#64748B"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Blinks Technology Stamp: _____________________]]></text>
-            </staticText>
-            <staticText>
-                <reportElement x="0" y="36" width="515" height="14" forecolor="#94A3B8"/>
-                <textElement textAlignment="Center"><font fontName="SansSerif" size="8" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Thank you for trusting Blinks Technology  •  All repairs include a 6-month warranty on replaced parts & labor]]></text>
-            </staticText>
-        </band>
-    </pageFooter>
-
-    <summary>
-        <band height="115">
-            <rectangle radius="6">
-                <reportElement mode="Opaque" x="285" y="16" width="230" height="90" backcolor="#F8FAFC"/>
-                <graphicElement><pen lineWidth="0.75" lineColor="#DCE6F0"/></graphicElement>
-            </rectangle>
-
-            <staticText>
-                <reportElement x="298" y="26" width="105" height="16" forecolor="#475569"/>
-                <textElement><font fontName="SansSerif" size="10" pdfFontName="Helvetica"/></textElement>
-                <text><![CDATA[Labor Fee]]></text>
-            </staticText>
-            <textField pattern="#,##0.00 'ILS'">
-                <reportElement x="405" y="26" width="98" height="16" forecolor="#1E293B"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{labor_cost}]]></textFieldExpression>
-            </textField>
-
-            <line>
-                <reportElement x="298" y="48" width="205" height="1" forecolor="#DCE6F0"/>
-            </line>
-
-            <rectangle radius="5">
-                <reportElement mode="Opaque" x="296" y="57" width="208" height="36" backcolor="#0E4166"/>
-                <graphicElement><pen lineWidth="0.0"/></graphicElement>
-            </rectangle>
-            <staticText>
-                <reportElement x="308" y="67" width="85" height="16" forecolor="#FFFFFF"/>
-                <textElement><font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <text><![CDATA[TOTAL DUE]]></text>
-            </staticText>
-            <textField pattern="#,##0.00 'ILS'">
-                <reportElement x="395" y="66" width="98" height="18" forecolor="#F2C21A"/>
-                <textElement textAlignment="Right"><font fontName="SansSerif" size="12" isBold="true" pdfFontName="Helvetica-Bold"/></textElement>
-                <textFieldExpression><![CDATA[$F{grand_total}]]></textFieldExpression>
-            </textField>
-        </band>
-    </summary>
-
-
+        ORDER BY sp.part_name]]>
+	</queryString>
+	<field name="ticket_number" class="java.lang.Integer"/>
+	<field name="creation_date" class="java.sql.Date"/>
+	<field name="status" class="java.lang.String"/>
+	<field name="issue_description" class="java.lang.String"/>
+	<field name="labor_cost" class="java.math.BigDecimal"/>
+	<field name="grand_total" class="java.math.BigDecimal"/>
+	<field name="customer_name" class="java.lang.String"/>
+	<field name="customer_phone" class="java.lang.String"/>
+	<field name="customer_email" class="java.lang.String"/>
+	<field name="device_name" class="java.lang.String"/>
+	<field name="serial_number" class="java.lang.String"/>
+	<field name="technician_name" class="java.lang.String"/>
+	<field name="part_name" class="java.lang.String"/>
+	<field name="quantity_used" class="java.lang.Integer"/>
+	<field name="unit_price" class="java.math.BigDecimal"/>
+	<field name="line_total" class="java.math.BigDecimal"/>
+	<title>
+		<band height="252">
+			<image scaleImage="RetainShape" onErrorType="Blank">
+				<reportElement x="0" y="2" width="155" height="38" uuid="6ba7b1aa-d0af-4e3d-a4ef-486636ac858c"/>
+				<imageExpression><![CDATA[$P{LOGO_STREAM} != null ? $P{LOGO_STREAM} : "blinks_logo_navy_cropped.png"]]></imageExpression>
+			</image>
+			<staticText>
+				<reportElement x="0" y="44" width="260" height="15" forecolor="#64748B" uuid="ca3f8e71-5d30-4cf5-85cd-afc072ef4726"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Repair Center  •  Rafidia, Nablus  •  blinks.ps]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="335" y="0" width="180" height="26" forecolor="#0E4166" uuid="7fef4b91-3645-42b4-951d-3a701bde57d5"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="20" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[INVOICE]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="335" y="27" width="180" height="16" forecolor="#D4A000" uuid="33f48420-9da3-400d-a93a-49918546dbdc"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Ticket #" + $F{ticket_number}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="335" y="44" width="180" height="15" forecolor="#64748B" uuid="db56f613-9e37-4183-98ce-8df236c6e213"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Issued: " + $F{creation_date}]]></textFieldExpression>
+			</textField>
+			<rectangle>
+				<reportElement mode="Opaque" x="0" y="66" width="515" height="3" backcolor="#F2C21A" uuid="65910ef3-7d43-4fd4-8d81-a83ef2448a59"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="0" y="82" width="250" height="96" backcolor="#F8FAFC" uuid="76795440-fa74-42fd-b54e-b6e9ff6929a3"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DCE6F0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="12" y="90" width="226" height="14" forecolor="#64748B" uuid="fa4bcd95-f504-4156-ae6c-e05057ad0add"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[CUSTOMER & DEVICE]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="12" y="106" width="226" height="17" forecolor="#0E4166" uuid="cf35715a-5b5c-48e3-b8c4-4cc9d78010a2"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{customer_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="12" y="124" width="226" height="14" forecolor="#475569" uuid="6e3f710e-8a70-4724-a12b-4bca9c24ab5b"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{customer_phone} + "  •  " + $F{customer_email}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="12" y="142" width="226" height="15" forecolor="#1E293B" uuid="bcf2466b-2f1f-449e-a0ce-1383bb14d812"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Device: " + $F{device_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="12" y="158" width="226" height="14" forecolor="#64748B" uuid="71e66b3c-7468-4d65-a509-bb09a8c7e1fb"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Serial #: " + $F{serial_number}]]></textFieldExpression>
+			</textField>
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="265" y="82" width="250" height="96" backcolor="#F8FAFC" uuid="55c445ad-9f85-4263-a1fa-a20675a3fae3"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DCE6F0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="277" y="90" width="226" height="14" forecolor="#64748B" uuid="f5771b9d-264c-4351-a0e6-48aa32b3f630"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[SERVICE SUMMARY]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="277" y="106" width="226" height="17" forecolor="#0E4166" uuid="60f78a73-001c-4950-b6d3-19262b30273a"/>
+				<textElement>
+					<font fontName="SansSerif" size="11" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{technician_name}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="277" y="124" width="226" height="14" forecolor="#64748B" uuid="2d1b272d-554f-4e26-84a4-97fe68ca43ea"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Lead Repair Technician]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="277" y="142" width="226" height="15" forecolor="#1E293B" uuid="283d1e85-ca45-4d0a-a571-18e34ad48bde"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA["Status: " + $F{status}]]></textFieldExpression>
+			</textField>
+			<staticText>
+				<reportElement x="277" y="158" width="226" height="14" forecolor="#64748B" uuid="8ccd16a8-8b32-4e04-bfe4-edf2d2090456"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Warranty: 6-Month Blinks Coverage]]></text>
+			</staticText>
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="0" y="190" width="515" height="48" backcolor="#FFFFFF" uuid="0f8e04eb-396c-41cc-98f4-2052a1bd94be"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DCE6F0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="12" y="196" width="490" height="13" forecolor="#0E4166" uuid="f243eb47-3851-486f-b8e0-6189ab12d7ff"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[REPORTED ISSUE]]></text>
+			</staticText>
+			<textField>
+				<reportElement x="12" y="211" width="490" height="22" forecolor="#334155" uuid="7166e74f-93f2-4330-a90a-2503d5e421cd"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{issue_description}]]></textFieldExpression>
+			</textField>
+		</band>
+	</title>
+	<columnHeader>
+		<band height="30">
+			<rectangle radius="4">
+				<reportElement mode="Opaque" x="0" y="0" width="515" height="28" backcolor="#0E4166" uuid="6eec3584-85b4-4485-8ce0-efea3068ecd6"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="12" y="7" width="255" height="15" forecolor="#FFFFFF" uuid="8a6d0554-530b-4dee-a80c-982a028a911f"/>
+				<textElement>
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[SPARE PART / ITEM]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="270" y="7" width="50" height="15" forecolor="#FFFFFF" uuid="1ffc06a6-81c3-478f-8a6a-c7c4b8eab331"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[QTY]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="325" y="7" width="88" height="15" forecolor="#FFFFFF" uuid="8cd8609d-4a40-400a-a444-6ab2477fd415"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[UNIT PRICE]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="418" y="7" width="85" height="15" forecolor="#FFFFFF" uuid="41a916ad-a9ea-465d-96e5-967d1ada9793"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="9" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[SUBTOTAL]]></text>
+			</staticText>
+		</band>
+	</columnHeader>
+	<detail>
+		<band height="28">
+			<textField>
+				<reportElement x="12" y="6" width="255" height="16" forecolor="#1E293B" uuid="9fc4df66-7420-4d12-97af-92a1724f7ebd"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{part_name}]]></textFieldExpression>
+			</textField>
+			<textField>
+				<reportElement x="270" y="6" width="50" height="16" forecolor="#475569" uuid="eda2f6d1-0701-41d5-87d7-7016d0c22e1f"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{quantity_used}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00 &apos;ILS&apos;">
+				<reportElement x="325" y="6" width="88" height="16" forecolor="#475569" uuid="332eec7a-866c-4b2f-b098-b1bb89032af1"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{unit_price}]]></textFieldExpression>
+			</textField>
+			<textField pattern="#,##0.00 &apos;ILS&apos;">
+				<reportElement x="418" y="6" width="85" height="16" forecolor="#0E4166" uuid="75cef4e7-cdc9-4715-b4e9-77043a41afeb"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{line_total}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="0" y="27" width="515" height="1" forecolor="#E2E8F0" uuid="018286c4-9320-4822-82ed-878e66b84324"/>
+			</line>
+		</band>
+	</detail>
+	<pageFooter>
+		<band height="54">
+			<line>
+				<reportElement x="0" y="4" width="515" height="1" forecolor="#DCE6F0" uuid="2ee076c9-5be6-4816-b9ee-b6a4d4803383"/>
+			</line>
+			<staticText>
+				<reportElement x="0" y="14" width="240" height="15" forecolor="#64748B" uuid="a74626c7-a637-47dc-9974-26bde2c7b19e"/>
+				<textElement>
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Customer Signature: ___________________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="275" y="14" width="240" height="15" forecolor="#64748B" uuid="c9687a5f-79bc-45f3-b371-47194ce709cd"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Blinks Technology Stamp: _____________________]]></text>
+			</staticText>
+			<staticText>
+				<reportElement x="0" y="36" width="515" height="14" forecolor="#94A3B8" uuid="259f10fd-df24-409d-9e83-97c58fcf1787"/>
+				<textElement textAlignment="Center">
+					<font fontName="SansSerif" size="8" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Thank you for trusting Blinks Technology  •  All repairs include a 6-month warranty on replaced parts & labor]]></text>
+			</staticText>
+		</band>
+	</pageFooter>
+	<summary>
+		<band height="115">
+			<rectangle radius="6">
+				<reportElement mode="Opaque" x="285" y="16" width="230" height="90" backcolor="#F8FAFC" uuid="7ce57cd1-46ce-4b64-88b7-bb1421074a13"/>
+				<graphicElement>
+					<pen lineWidth="0.75" lineColor="#DCE6F0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="298" y="26" width="105" height="16" forecolor="#475569" uuid="4c12eedb-ad06-4129-99ad-91822a141180"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" pdfFontName="Helvetica"/>
+				</textElement>
+				<text><![CDATA[Labor Fee]]></text>
+			</staticText>
+			<textField pattern="#,##0.00 &apos;ILS&apos;">
+				<reportElement x="405" y="26" width="98" height="16" forecolor="#1E293B" uuid="ad263191-0f8a-494e-939e-1ca3b3a92905"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{labor_cost}]]></textFieldExpression>
+			</textField>
+			<line>
+				<reportElement x="298" y="48" width="205" height="1" forecolor="#DCE6F0" uuid="281a82a2-60de-4faa-b3a9-1956867531c4"/>
+			</line>
+			<rectangle radius="5">
+				<reportElement mode="Opaque" x="296" y="57" width="208" height="36" backcolor="#0E4166" uuid="4d4f4056-ed32-4469-a7fb-a07e14f77eff"/>
+				<graphicElement>
+					<pen lineWidth="0.0"/>
+				</graphicElement>
+			</rectangle>
+			<staticText>
+				<reportElement x="308" y="67" width="85" height="16" forecolor="#FFFFFF" uuid="e9dc855b-a3b5-4467-ab01-1f586b828610"/>
+				<textElement>
+					<font fontName="SansSerif" size="10" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<text><![CDATA[TOTAL DUE]]></text>
+			</staticText>
+			<textField pattern="#,##0.00 &apos;ILS&apos;">
+				<reportElement x="395" y="66" width="98" height="18" forecolor="#F2C21A" uuid="53815b00-540e-40eb-a354-fc6d15e78ba2"/>
+				<textElement textAlignment="Right">
+					<font fontName="SansSerif" size="12" isBold="true" pdfFontName="Helvetica-Bold"/>
+				</textElement>
+				<textFieldExpression><![CDATA[$F{grand_total}]]></textFieldExpression>
+			</textField>
+		</band>
+	</summary>
 </jasperReport>

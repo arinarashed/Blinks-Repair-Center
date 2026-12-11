@@ -55,16 +55,29 @@ public class ReportsController {
 
     private void loadTechniciansDropdown() {
         ObservableList<ChoiceItem> list = FXCollections.observableArrayList();
-        list.add(new ChoiceItem(null, "All Technicians"));
-        String sql = "SELECT employee_id, first_name || ' ' || last_name AS label FROM technician ORDER BY first_name";
+        boolean isSupervisor = "Supervisor".equalsIgnoreCase(UserSession.role) && UserSession.employeeId != null;
+
+        if (!isSupervisor) {
+            list.add(new ChoiceItem(null, "All Technicians"));
+        }
+
+        String sql = isSupervisor
+                ? "SELECT employee_id, first_name || ' ' || last_name AS label FROM repair_shop.technician WHERE supervisor_id = ? OR employee_id = ? ORDER BY first_name"
+                : "SELECT employee_id, first_name || ' ' || last_name AS label FROM repair_shop.technician ORDER BY first_name";
+
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(new ChoiceItem(rs.getInt("employee_id"), rs.getString("label")));
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (isSupervisor) {
+                ps.setInt(1, UserSession.employeeId);
+                ps.setInt(2, UserSession.employeeId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new ChoiceItem(rs.getInt("employee_id"), rs.getString("label")));
+                }
             }
             cmbReportTech.setItems(list);
-            cmbReportTech.setValue(list.get(0));
+            if (!list.isEmpty()) cmbReportTech.setValue(list.get(0));
         } catch (Exception e) {
             e.printStackTrace();
         }
@@ -128,11 +141,7 @@ public class ReportsController {
     }
 
     private void showAlert(String msg) {
-        Alert alert = new Alert(Alert.AlertType.WARNING);
-        alert.setTitle("Reports");
-        alert.setHeaderText(null);
-        alert.setContentText(msg);
-        alert.showAndWait();
+        UserSession.showAlert(Alert.AlertType.WARNING, "Reports", msg);
     }
 
     public static class ChoiceItem {
