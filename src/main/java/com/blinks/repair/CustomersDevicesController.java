@@ -63,8 +63,9 @@ public class CustomersDevicesController {
 
         // تعبئة أنواع الأجهزة
         cmbDeviceType.setItems(FXCollections.observableArrayList(
-                "Smartphone", "Laptop", "Tablet", "Desktop", "Console", "Other"
+                "Smartphone", "Laptop", "Tablet", "Desktop", "Console"
         ));
+
 
         // تحميل الزبائن عند فتح الصفحة
         loadCustomers("");
@@ -101,6 +102,12 @@ public class CustomersDevicesController {
                 txtModel.setText(newSel.getModel());
             }
         });
+        if ("Supervisor".equalsIgnoreCase(UserSession.role)) {
+            UserSession.hideButtons(tblCustomers, "Delete");
+        } else if ("Technician".equalsIgnoreCase(UserSession.role)) {
+            UserSession.hideButtons(tblCustomers, "Update", "Delete");
+        }
+
     }
 
     // ==================== CUSTOMERS LOGIC ====================
@@ -161,6 +168,11 @@ public class CustomersDevicesController {
 
     @FXML
     private void handleUpdateCustomer() {
+        if ("Technician".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins and Supervisors can edit records.");
+            return;
+        }
+
         if (selectedCustomer == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a customer to update.");
             return;
@@ -193,6 +205,11 @@ public class CustomersDevicesController {
 
     @FXML
     private void handleDeleteCustomer() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can delete customers or devices.");
+            return;
+        }
+
         if (selectedCustomer == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a customer to delete.");
             return;
@@ -287,6 +304,11 @@ public class CustomersDevicesController {
 
     @FXML
     private void handleUpdateDevice() {
+        if ("Technician".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins and Supervisors can edit records.");
+            return;
+        }
+
         if (selectedDevice == null || selectedCustomer == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a device to update.");
             return;
@@ -320,6 +342,11 @@ public class CustomersDevicesController {
 
     @FXML
     private void handleDeleteDevice() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can delete customers or devices.");
+            return;
+        }
+
         if (selectedDevice == null || selectedCustomer == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a device to delete.");
             return;

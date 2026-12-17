@@ -48,16 +48,23 @@ public class TechniciansController {
         colTechSupervisor.setCellValueFactory(data -> data.getValue().supervisorNameProperty());
         tblTechnicians.setItems(techList);
 
-        // تحميل البيانات لأول مرة
+        boolean isAdmin = "Admin".equalsIgnoreCase(UserSession.role);
+        colTechSalary.setVisible(isAdmin);
+        txtTechSalary.setDisable(!isAdmin);
+        txtTechFirstName.setDisable(!isAdmin);
+        txtTechLastName.setDisable(!isAdmin);
+        txtTechPhone.setDisable(!isAdmin);
+        txtTechAddress.setDisable(!isAdmin);
+        cmbTechSpecialization.setDisable(!isAdmin);
+        cmbSupervisor.setDisable(!isAdmin);
+
         loadSpecializations();
         loadTechnicians();
         loadSupervisorDropdown(null);
 
-        // البحث والفلترة المباشرة
         txtSearchTech.textProperty().addListener((obs, oldVal, newVal) -> loadTechnicians());
         cmbFilterSpec.valueProperty().addListener((obs, oldVal, newVal) -> loadTechnicians());
 
-        // عند اختيار فني من الجدول
         tblTechnicians.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             selectedTech = newSel;
             if (newSel != null) {
@@ -68,13 +75,16 @@ public class TechniciansController {
                 txtTechSalary.setText(String.valueOf(newSel.getSalary()));
                 cmbTechSpecialization.setValue(newSel.getSpecialization());
 
-                // تحديث قائمة المشرفين لاستثناء الفني نفسه
                 loadSupervisorDropdown(newSel.getId());
                 selectSupervisorInDropdown(newSel.getSupervisorId());
             } else {
                 loadSupervisorDropdown(null);
             }
         });
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            UserSession.hideButtons(tblTechnicians, "Add", "Update", "Delete");
+        }
+
     }
 
     private void loadSpecializations() {
@@ -111,14 +121,16 @@ public class TechniciansController {
         String search = txtSearchTech.getText() == null ? "" : txtSearchTech.getText().trim().toLowerCase();
         String specFilter = cmbFilterSpec.getValue();
         boolean hasSpecFilter = specFilter != null && !specFilter.equals("All Specializations");
+        boolean isSupervisor = "Supervisor".equalsIgnoreCase(UserSession.role) && UserSession.employeeId != null;
 
-        String sql = "SELECT t.tech_id, t.first_name, t.last_name, t.phone, t.address, t.salary, t.specialization, t.supervisor_id, " +
+        String sql = "SELECT t.employee_id, t.first_name, t.last_name, t.phone, t.address, t.salary, t.specialization, t.supervisor_id, " +
                 "CONCAT(s.first_name, ' ', s.last_name) AS supervisor_name " +
                 "FROM technician t " +
-                "LEFT JOIN technician s ON t.supervisor_id = s.tech_id " +
+                "LEFT JOIN technician s ON t.supervisor_id = s.employee_id " +
                 "WHERE (LOWER(t.first_name) LIKE ? OR LOWER(t.last_name) LIKE ? OR LOWER(t.phone) LIKE ? OR LOWER(t.specialization) LIKE ?)" +
                 (hasSpecFilter ? " AND t.specialization = ?" : "") +
-                " ORDER BY t.tech_id";
+                (isSupervisor ? " AND (t.employee_id = ? OR t.supervisor_id = ?)" : "") +
+                " ORDER BY t.employee_id";
 
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
@@ -130,6 +142,12 @@ public class TechniciansController {
             if (hasSpecFilter) {
                 ps.setString(5, specFilter);
             }
+            if (isSupervisor) {
+                int idx = hasSpecFilter ? 6 : 5;
+                ps.setInt(idx, UserSession.employeeId);
+                ps.setInt(idx + 1, UserSession.employeeId);
+            }
+
             ResultSet rs = ps.executeQuery();
             while (rs.next()) {
                 int supIdObj = rs.getInt("supervisor_id");
@@ -137,7 +155,7 @@ public class TechniciansController {
                 String supervisorName = supervisorId == null ? "None (Senior)" : rs.getString("supervisor_name");
 
                 techList.add(new Technician(
-                        rs.getInt("tech_id"),
+                        rs.getInt("employee_id"),
                         rs.getString("first_name"),
                         rs.getString("last_name"),
                         rs.getString("phone"),
@@ -157,14 +175,14 @@ public class TechniciansController {
         supervisorOptions.clear();
         supervisorOptions.add(new SupervisorOption(null, "None (Senior)"));
 
-        String sql = "SELECT tech_id, first_name, last_name FROM technician ORDER BY first_name, last_name";
+        String sql = "SELECT employee_id, first_name, last_name FROM technician ORDER BY first_name, last_name";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql);
              ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
-                int id = rs.getInt("tech_id");
+                int id = rs.getInt("employee_id");
                 if (excludeTechId != null && id == excludeTechId) {
-                    continue; // منع اختيار الفني مشرفاً على نفسه
+                    continue;
                 }
                 String name = rs.getString("first_name") + " " + rs.getString("last_name");
                 supervisorOptions.add(new SupervisorOption(id, name));
@@ -190,6 +208,10 @@ public class TechniciansController {
 
     @FXML
     private void handleAddTechnician() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can modify technicians.");
+            return;
+        }
         String first = txtTechFirstName.getText().trim();
         String last = txtTechLastName.getText().trim();
         String phone = txtTechPhone.getText().trim();
@@ -235,6 +257,10 @@ public class TechniciansController {
 
     @FXML
     private void handleUpdateTechnician() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can modify technicians.");
+            return;
+        }
         if (selectedTech == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a technician to update.");
             return;
@@ -263,7 +289,7 @@ public class TechniciansController {
         }
 
         String sql = "UPDATE technician SET first_name = ?, last_name = ?, phone = ?, address = ?, salary = ?, specialization = ?, supervisor_id = ? " +
-                "WHERE tech_id = ?";
+                "WHERE employee_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, first);
@@ -291,17 +317,18 @@ public class TechniciansController {
 
     @FXML
     private void handleDeleteTechnician() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can modify technicians.");
+            return;
+        }
         if (selectedTech == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a technician to delete.");
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete technician " + selectedTech.getFullName() + "?",
-                ButtonType.YES, ButtonType.NO);
-        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+        if (!UserSession.showConfirm("Delete Technician", "Delete technician " + selectedTech.getFullName() + "?")) return;
 
-        String sql = "DELETE FROM technician WHERE tech_id = ?";
+        String sql = "DELETE FROM technician WHERE employee_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, selectedTech.getId());
@@ -341,11 +368,7 @@ public class TechniciansController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        UserSession.showAlert(type, title, content);
     }
 
     // ==================== MODEL CLASSES ====================

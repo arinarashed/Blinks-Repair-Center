@@ -7,11 +7,12 @@
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-
-   <VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.SparePartsController">
+<VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.SparePartsController">
    <padding>
       <Insets bottom="26.0" left="32.0" right="32.0" top="28.0" />
    </padding>
@@ -63,21 +64,21 @@
                   <Label styleClass="kpi-label" text="Stock Quantity" />
                   <TextField fx:id="txtStockQty" promptText="0" />
 
-                  <HBox spacing="10.0">
+                  <GridPane hgap="10.0" vgap="10.0">
                      <VBox.margin>
                         <Insets top="10.0" />
                      </VBox.margin>
+                     <columnConstraints>
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                        <ColumnConstraints hgrow="ALWAYS" percentWidth="50.0" />
+                     </columnConstraints>
                      <children>
-                        <Button fx:id="btnAddPart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleAddPart" styleClass="btn-primary" text="Add Part" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnUpdatePart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleUpdatePart" styleClass="btn-secondary" text="Update" HBox.hgrow="ALWAYS" />
+                        <Button maxWidth="Infinity" onAction="#handleAddPart" prefHeight="38.0" styleClass="btn-primary" text="Add Part" GridPane.columnIndex="0" GridPane.rowIndex="0" />
+                        <Button maxWidth="Infinity" onAction="#handleUpdatePart" prefHeight="38.0" styleClass="btn-secondary" text="Update" GridPane.columnIndex="1" GridPane.rowIndex="0" />
+                        <Button maxWidth="Infinity" onAction="#handleRestockPart" prefHeight="38.0" styleClass="btn-success" text="Restock (+5)" GridPane.columnIndex="0" GridPane.rowIndex="1" />
+                        <Button maxWidth="Infinity" onAction="#handleDeletePart" prefHeight="38.0" styleClass="btn-danger" text="Delete" GridPane.columnIndex="1" GridPane.rowIndex="1" />
                      </children>
-                  </HBox>
-                  <HBox spacing="10.0">
-                     <children>
-                        <Button fx:id="btnRestockPart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleRestockPart" styleClass="btn-success" text="Restock (+5)" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnDeletePart" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleDeletePart" styleClass="btn-danger" text="Delete" HBox.hgrow="ALWAYS" />
-                     </children>
-                  </HBox>
+                  </GridPane>
                </children>
             </VBox>
          </children>

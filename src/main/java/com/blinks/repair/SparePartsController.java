@@ -36,13 +36,10 @@ public class SparePartsController {
         colStockQty.setCellValueFactory(data -> data.getValue().stockQtyProperty());
         tblSpareParts.setItems(partsList);
 
-        // تحميل القطع عند فتح الصفحة
         loadParts();
 
-        // البحث المباشر عند الكتابة
         txtSearchPart.textProperty().addListener((obs, oldVal, newVal) -> loadParts());
 
-        // عند اختيار قطعة من الجدول
         tblSpareParts.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             selectedPart = newSel;
             if (newSel != null) {
@@ -51,6 +48,18 @@ public class SparePartsController {
                 txtStockQty.setText(String.valueOf(newSel.getStockQty()));
             }
         });
+        if ("Supervisor".equalsIgnoreCase(UserSession.role)) {
+            txtPartName.setDisable(true);
+            txtUnitPrice.setDisable(true);
+            txtStockQty.setDisable(true);
+            UserSession.hideButtons(tblSpareParts, "Add Part", "Update", "Delete");
+        } else if ("Technician".equalsIgnoreCase(UserSession.role)) {
+            txtPartName.setDisable(true);
+            txtUnitPrice.setDisable(true);
+            txtStockQty.setDisable(true);
+            UserSession.hideButtons(tblSpareParts, "Add Part", "Update", "Restock (+5)", "Delete");
+        }
+
     }
 
     @FXML
@@ -63,9 +72,9 @@ public class SparePartsController {
         String search = txtSearchPart.getText() == null ? "" : txtSearchPart.getText().trim().toLowerCase();
         boolean lowStockOnly = chkLowStockOnly.isSelected();
 
-        String sql = "SELECT part_id, part_name, unit_price, stock_qty FROM spare_part " +
+        String sql = "SELECT part_id, part_name, unit_price, stock_quantity FROM spare_part " +
                 "WHERE LOWER(part_name) LIKE ?" +
-                (lowStockOnly ? " AND stock_qty < 5" : "") +
+                (lowStockOnly ? " AND stock_quantity < 5" : "") +
                 " ORDER BY part_id";
 
         try (Connection conn = DBConnection.getConnection();
@@ -77,7 +86,7 @@ public class SparePartsController {
                         rs.getInt("part_id"),
                         rs.getString("part_name"),
                         rs.getDouble("unit_price"),
-                        rs.getInt("stock_qty")
+                        rs.getInt("stock_quantity")
                 ));
             }
         } catch (SQLException e) {
@@ -87,6 +96,10 @@ public class SparePartsController {
 
     @FXML
     private void handleAddPart() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can add, edit, or delete spare parts.");
+            return;
+        }
         String name = txtPartName.getText().trim();
         Double price = parsePrice(txtUnitPrice.getText().trim());
         Integer qty = parseQty(txtStockQty.getText().trim());
@@ -96,7 +109,7 @@ public class SparePartsController {
             return;
         }
 
-        String sql = "INSERT INTO spare_part (part_name, unit_price, stock_qty) VALUES (?, ?, ?)";
+        String sql = "INSERT INTO spare_part (part_name, unit_price, stock_quantity) VALUES (?, ?, ?)";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, name);
@@ -113,6 +126,10 @@ public class SparePartsController {
 
     @FXML
     private void handleUpdatePart() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can add, edit, or delete spare parts.");
+            return;
+        }
         if (selectedPart == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a spare part to update.");
             return;
@@ -127,7 +144,7 @@ public class SparePartsController {
             return;
         }
 
-        String sql = "UPDATE spare_part SET part_name = ?, unit_price = ?, stock_qty = ? WHERE part_id = ?";
+        String sql = "UPDATE spare_part SET part_name = ?, unit_price = ?, stock_quantity = ? WHERE part_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setString(1, name);
@@ -145,12 +162,16 @@ public class SparePartsController {
 
     @FXML
     private void handleRestockPart() {
+        if ("Technician".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins and Supervisors can restock parts.");
+            return;
+        }
         if (selectedPart == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a spare part to restock.");
             return;
         }
 
-        String sql = "UPDATE spare_part SET stock_qty = stock_qty + 5 WHERE part_id = ?";
+        String sql = "UPDATE spare_part SET stock_quantity = stock_quantity + 5 WHERE part_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
             ps.setInt(1, selectedPart.getId());
@@ -165,15 +186,16 @@ public class SparePartsController {
 
     @FXML
     private void handleDeletePart() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can add, edit, or delete spare parts.");
+            return;
+        }
         if (selectedPart == null) {
             showAlert(Alert.AlertType.WARNING, "Selection Required", "Please select a spare part to delete.");
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete spare part \"" + selectedPart.getName() + "\"?",
-                ButtonType.YES, ButtonType.NO);
-        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+        if (!UserSession.showConfirm("Delete Spare Part", "Delete spare part \"" + selectedPart.getName() + "\"?")) return;
 
         String sql = "DELETE FROM spare_part WHERE part_id = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -215,11 +237,7 @@ public class SparePartsController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        UserSession.showAlert(type, title, content);
     }
 
     // ==================== MODEL CLASS ====================

@@ -33,6 +33,10 @@ public class ReportsController {
         loadTicketsDropdown();
         loadTechniciansDropdown();
         loadRepairsByDeviceChart();
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            UserSession.hideCardOfButton(chartRepairsByDevice, "Generate Revenue Report");
+        }
+
     }
 
     private void loadTicketsDropdown() {
@@ -121,6 +125,11 @@ public class ReportsController {
 
     @FXML
     private void handleGenerateRevenueReport() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert("Only Admins can generate the store Revenue Report.");
+            return;
+        }
+
         ReportService.exportRevenueReport(dpFromDate.getValue(), dpToDate.getValue());
     }
 

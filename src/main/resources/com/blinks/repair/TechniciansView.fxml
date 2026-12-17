@@ -96,9 +96,9 @@
                         <Insets top="10.0" />
                      </VBox.margin>
                      <children>
-                        <Button fx:id="btnAddTech" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#handleAddTechnician" styleClass="btn-primary" text="Add" HBox.hgrow="ALWAYS" />
-                        <Button fx:id="btnUpdateTech" mnemonicParsing="false" onAction="#handleUpdateTechnician" styleClass="btn-secondary" text="Update" />
-                        <Button fx:id="btnDeleteTech" mnemonicParsing="false" onAction="#handleDeleteTechnician" styleClass="btn-danger" text="Delete" />
+                        <Button fx:id="btnAddTech"  mnemonicParsing="false" onAction="#handleAddTechnician" maxWidth="Infinity" HBox.hgrow="ALWAYS" prefWidth="0" prefHeight="38" styleClass="btn-primary" text="Add"  />
+                        <Button fx:id="btnUpdateTech" mnemonicParsing="false" onAction="#handleUpdateTechnician" maxWidth="Infinity" HBox.hgrow="ALWAYS" prefWidth="0" prefHeight="38" styleClass="btn-secondary" text="Update" />
+                        <Button fx:id="btnDeleteTech" mnemonicParsing="false" onAction="#handleDeleteTechnician" maxWidth="Infinity" HBox.hgrow="ALWAYS" prefWidth="0" prefHeight="38" styleClass="btn-danger" text="Delete" />
                      </children>
                   </HBox>
                </children>

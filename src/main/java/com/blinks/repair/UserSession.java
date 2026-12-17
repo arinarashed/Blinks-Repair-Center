@@ -17,7 +17,49 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.Optional;
 
+import javafx.application.Platform;
+import javafx.scene.Node;
+import javafx.scene.Parent;
+import javafx.scene.control.Button;
+
 public class UserSession {
+    public static void hideButtons(Node anyNode, String... exactTexts) {
+        Platform.runLater(() -> {
+            if (anyNode == null || anyNode.getScene() == null) return;
+            for (Node n : anyNode.getScene().getRoot().lookupAll(".button")) {
+                if (n instanceof Button) {
+                    Button btn = (Button) n;
+                    if (btn.getText() != null) {
+                        for (String target : exactTexts) {
+                            if (btn.getText().trim().equalsIgnoreCase(target)) {
+                                btn.setVisible(false);
+                                btn.setManaged(false);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    public static void hideCardOfButton(Node anyNode, String exactButtonText) {
+        Platform.runLater(() -> {
+            if (anyNode == null || anyNode.getScene() == null) return;
+            for (Node n : anyNode.getScene().getRoot().lookupAll(".button")) {
+                if (n instanceof Button) {
+                    Button btn = (Button) n;
+                    if (btn.getText() != null && btn.getText().trim().equalsIgnoreCase(exactButtonText)) {
+                        Parent card = btn.getParent();
+                        if (card != null) {
+                            card.setVisible(false);
+                            card.setManaged(false);
+                        }
+                    }
+                }
+            }
+        });
+    }
+
     public static int userId;
     public static Integer employeeId;
     public static String username = "admin";

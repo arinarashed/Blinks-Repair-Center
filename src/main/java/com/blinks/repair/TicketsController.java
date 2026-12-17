@@ -16,7 +16,6 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.Types;
 import java.time.LocalDate;
-import java.util.Optional;
 
 public class TicketsController {
 
@@ -72,12 +71,9 @@ public class TicketsController {
         loadDropdowns();
         loadTickets();
 
-
-        // Live search & status filter
         txtSearchTicket.textProperty().addListener((obs, oldVal, newVal) -> loadTickets());
         cmbFilterStatus.setOnAction(e -> loadTickets());
 
-        // Populate form & parts when a ticket row is clicked
         tblTickets.getSelectionModel().selectedItemProperty().addListener((obs, oldSel, newSel) -> {
             selectedTicket = newSel;
             if (newSel != null) {
@@ -88,6 +84,10 @@ public class TicketsController {
                 clearForm();
             }
         });
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            UserSession.hideButtons(tblTickets, "Delete");
+        }
+
     }
 
     private void loadDropdowns() {
@@ -113,12 +113,28 @@ public class TicketsController {
 
     private void loadTechnicians() {
         ObservableList<ChoiceItem> list = FXCollections.observableArrayList();
-        String sql = "SELECT employee_id, first_name || ' ' || last_name AS label FROM technician ORDER BY first_name";
+        String role = UserSession.role != null ? UserSession.role : "";
+        boolean isSupervisor = "Supervisor".equalsIgnoreCase(role) && UserSession.employeeId != null;
+        boolean isTechnician = "Technician".equalsIgnoreCase(role) && UserSession.employeeId != null;
+
+        String sql = isSupervisor
+                ? "SELECT employee_id, first_name || ' ' || last_name AS label FROM technician WHERE employee_id = ? OR supervisor_id = ? ORDER BY first_name"
+                : isTechnician
+                ? "SELECT employee_id, first_name || ' ' || last_name AS label FROM technician WHERE employee_id = ? ORDER BY first_name"
+                : "SELECT employee_id, first_name || ' ' || last_name AS label FROM technician ORDER BY first_name";
+
         try (Connection conn = DBConnection.getConnection();
-             PreparedStatement ps = conn.prepareStatement(sql);
-             ResultSet rs = ps.executeQuery()) {
-            while (rs.next()) {
-                list.add(new ChoiceItem(String.valueOf(rs.getInt("employee_id")), rs.getString("label")));
+             PreparedStatement ps = conn.prepareStatement(sql)) {
+            if (isSupervisor) {
+                ps.setInt(1, UserSession.employeeId);
+                ps.setInt(2, UserSession.employeeId);
+            } else if (isTechnician) {
+                ps.setInt(1, UserSession.employeeId);
+            }
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    list.add(new ChoiceItem(String.valueOf(rs.getInt("employee_id")), rs.getString("label")));
+                }
             }
             cmbTechnician.setItems(list);
         } catch (Exception e) {
@@ -151,6 +167,16 @@ public class TicketsController {
         String statusFilter = cmbFilterStatus.getValue() != null ? cmbFilterStatus.getValue() : "All Statuses";
         String search = "%" + (txtSearchTicket.getText() == null ? "" : txtSearchTicket.getText().trim()) + "%";
 
+        String role = UserSession.role != null ? UserSession.role : "";
+        boolean isSupervisor = "Supervisor".equalsIgnoreCase(role) && UserSession.employeeId != null;
+        boolean isTechnician = "Technician".equalsIgnoreCase(role) && UserSession.employeeId != null;
+
+        String roleFilter = isSupervisor
+                ? "AND (rt.employee_id = ? OR t.supervisor_id = ?) "
+                : isTechnician
+                ? "AND rt.employee_id = ? "
+                : "";
+
         String sql = "SELECT rt.ticket_number, rt.serial_number, rt.employee_id, " +
                 "t.first_name || ' ' || t.last_name AS tech_name, " +
                 "rt.status, rt.completion_date, rt.estimated_cost, rt.labor_cost, rt.issue_description, " +
@@ -159,6 +185,7 @@ public class TicketsController {
                 "JOIN technician t ON rt.employee_id = t.employee_id " +
                 "WHERE (? = 'All Statuses' OR rt.status = ?) " +
                 "AND (CAST(rt.ticket_number AS TEXT) ILIKE ? OR rt.serial_number ILIKE ? OR t.first_name ILIKE ? OR t.last_name ILIKE ?) " +
+                roleFilter +
                 "ORDER BY rt.ticket_number DESC";
 
         try (Connection conn = DBConnection.getConnection();
@@ -169,6 +196,12 @@ public class TicketsController {
             ps.setString(4, search);
             ps.setString(5, search);
             ps.setString(6, search);
+            if (isSupervisor) {
+                ps.setInt(7, UserSession.employeeId);
+                ps.setInt(8, UserSession.employeeId);
+            } else if (isTechnician) {
+                ps.setInt(7, UserSession.employeeId);
+            }
 
             try (ResultSet rs = ps.executeQuery()) {
                 while (rs.next()) {
@@ -192,6 +225,7 @@ public class TicketsController {
             e.printStackTrace();
         }
     }
+
     private void reloadAndKeepSelection(int ticketNo) {
         loadTickets();
         for (TicketRow row : tblTickets.getItems()) {
@@ -201,6 +235,7 @@ public class TicketsController {
             }
         }
     }
+
     private void populateTicketForm(TicketRow t) {
         selectChoiceById(cmbDevice, t.serialNo);
         selectChoiceById(cmbTechnician, String.valueOf(t.employeeId));
@@ -298,6 +333,10 @@ public class TicketsController {
 
     @FXML
     private void handleDeleteTicket() {
+        if (!"Admin".equalsIgnoreCase(UserSession.role)) {
+            showAlert(Alert.AlertType.WARNING, "Access Denied", "Only Admins can delete repair tickets.");
+            return;
+        }
         if (selectedTicket == null) {
             showAlert(Alert.AlertType.WARNING, "No Selection", "Select a ticket to delete.");
             return;
@@ -377,7 +416,6 @@ public class TicketsController {
             return;
         }
 
-        // Inserts or increments quantity; PostgreSQL trigger checks & deducts stock automatically!
         String sql = "INSERT INTO ticket_part (ticket_number, part_id, quantity_used, unit_price_at_time) " +
                 "VALUES (?, ?, ?, ?) " +
                 "ON CONFLICT (ticket_number, part_id) " +
@@ -396,7 +434,6 @@ public class TicketsController {
             reloadAndKeepSelection(ticketId);
             txtPartQty.setText("1");
         } catch (Exception e) {
-            // Shows your PostgreSQL trigger's "Insufficient stock!" message cleanly
             showAlert(Alert.AlertType.WARNING, "Cannot Add Part", e.getMessage());
         }
     }
@@ -410,7 +447,6 @@ public class TicketsController {
             return;
         }
 
-        // PostgreSQL trigger automatically restores stock_quantity on DELETE!
         String sql = "DELETE FROM ticket_part WHERE ticket_number = ? AND part_id = ?";
         try (Connection conn = DBConnection.getConnection();
              PreparedStatement ps = conn.prepareStatement(sql)) {
