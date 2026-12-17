@@ -215,10 +215,9 @@ public class CustomersDevicesController {
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete customer " + selectedCustomer.getFirstName() + " " + selectedCustomer.getLastName() + "?",
-                ButtonType.YES, ButtonType.NO);
-        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+        if (!UserSession.showConfirm("Delete Customer",
+                "Delete customer " + selectedCustomer.getFirstName() + " " + selectedCustomer.getLastName() + "?")) return;
+
 
         String sql = "DELETE FROM customer WHERE customer_id = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -352,10 +351,9 @@ public class CustomersDevicesController {
             return;
         }
 
-        Alert confirm = new Alert(Alert.AlertType.CONFIRMATION,
-                "Delete device " + selectedDevice.getSerialNumber() + "?",
-                ButtonType.YES, ButtonType.NO);
-        if (confirm.showAndWait().orElse(ButtonType.NO) != ButtonType.YES) return;
+        if (!UserSession.showConfirm("Delete Device",
+                "Delete device " + selectedDevice.getSerialNumber() + "?")) return;
+
 
         String sql = "DELETE FROM device WHERE serial_number = ?";
         try (Connection conn = DBConnection.getConnection();
@@ -380,12 +378,9 @@ public class CustomersDevicesController {
     }
 
     private void showAlert(Alert.AlertType type, String title, String content) {
-        Alert alert = new Alert(type);
-        alert.setTitle(title);
-        alert.setHeaderText(null);
-        alert.setContentText(content);
-        alert.showAndWait();
+        UserSession.showAlert(type, title, content);
     }
+
 
     // ==================== MODEL CLASSES ====================
     public static class Customer {

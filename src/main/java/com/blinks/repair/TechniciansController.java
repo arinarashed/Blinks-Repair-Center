@@ -224,10 +224,15 @@ public class TechniciansController {
         SupervisorOption supOpt = cmbSupervisor.getValue();
         Integer supervisorId = (supOpt == null) ? null : supOpt.getId();
 
-        if (first.isEmpty() || last.isEmpty() || phone.isEmpty() || salary == null || spec.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Validation", "First Name, Last Name, Phone, Salary, and Specialization are required.");
+        if (first.isEmpty() || last.isEmpty() || phone.isEmpty() || spec.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Validation", "First Name, Last Name, Phone, and Specialization are required.");
             return;
         }
+        if (salary == null) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Salary", "Monthly salary must be a positive number greater than 0.");
+            return;
+        }
+
 
         String sql = "INSERT INTO technician (first_name, last_name, phone, address, salary, specialization, supervisor_id) " +
                 "VALUES (?, ?, ?, ?, ?, ?, ?)";
@@ -283,10 +288,15 @@ public class TechniciansController {
             return;
         }
 
-        if (first.isEmpty() || last.isEmpty() || phone.isEmpty() || salary == null || spec.isEmpty()) {
-            showAlert(Alert.AlertType.WARNING, "Validation", "First Name, Last Name, Phone, Salary, and Specialization are required.");
+        if (first.isEmpty() || last.isEmpty() || phone.isEmpty() || spec.isEmpty()) {
+            showAlert(Alert.AlertType.WARNING, "Validation", "First Name, Last Name, Phone, and Specialization are required.");
             return;
         }
+        if (salary == null) {
+            showAlert(Alert.AlertType.WARNING, "Invalid Salary", "Monthly salary must be a positive number greater than 0.");
+            return;
+        }
+
 
         String sql = "UPDATE technician SET first_name = ?, last_name = ?, phone = ?, address = ?, salary = ?, specialization = ?, supervisor_id = ? " +
                 "WHERE employee_id = ?";
@@ -346,7 +356,7 @@ public class TechniciansController {
     private Double parseSalary(String text) {
         try {
             double val = Double.parseDouble(text);
-            return val >= 0 ? val : null;
+            return val > 0 ? val : null;
         } catch (NumberFormatException e) {
             return null;
         }

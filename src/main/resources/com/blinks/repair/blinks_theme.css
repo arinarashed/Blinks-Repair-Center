@@ -341,7 +341,23 @@
     -fx-background-color: #F8FAFC;
 }
 
-.table-row-cell:selected {
-    -fx-background-color: #FEF3C7;
-    -fx-text-fill: #0A2E4A;
+.table-view {
+    -fx-selection-bar: #FEF3C7;
+    -fx-selection-bar-non-focused: #FEF9E7;
+    -fx-selection-bar-text: #0A2E4A;
 }
+
+.table-view:focused .table-row-cell:filled:selected,
+.table-view .table-row-cell:filled:selected,
+.table-view .table-row-cell:filled:selected:hover {
+    -fx-background-color: #FEF3C7;
+    -fx-background-insets: 0;
+}
+
+.table-view .table-row-cell:selected > .table-cell,
+.table-view .table-row-cell:selected > .table-cell .text {
+    -fx-text-fill: #0A2E4A;
+    -fx-fill: #0A2E4A;
+    -fx-font-weight: bold;
+}
+
