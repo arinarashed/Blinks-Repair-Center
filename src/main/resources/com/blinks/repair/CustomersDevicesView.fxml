@@ -13,7 +13,8 @@
 <?import javafx.scene.layout.RowConstraints?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme%20(1).css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1">
+
+   <VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/27.0.1.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.CustomersDevicesController">
    <padding>
       <Insets bottom="24.0" left="28.0" right="28.0" top="26.0" />
    </padding>

@@ -10,7 +10,8 @@
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.VBox?>
 
-<VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1">
+
+   <VBox prefHeight="750.0" prefWidth="970.0" spacing="18.0" stylesheets="@blinks_theme.css" xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.blinks.repair.SparePartsController">
    <padding>
       <Insets bottom="26.0" left="32.0" right="32.0" top="28.0" />
    </padding>
