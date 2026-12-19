@@ -127,7 +127,7 @@ public class UserSession {
                                 "• 'Insufficient stock!' error? Restock the part in 'Spare Parts'.\n" +
                                 "• Forgot password? Click 'Forgot Password?' on Login."),
                 helpCard("icon_technicians_dark.png", "Need Further Help?",
-                        "Call the Blinks Technology Shop Admin: 0599-123-456\n" +
+                        "Call the Blinks Technology Shop Admin: 0598-113-399\n" +
                                 "Location: Rafidia, Nablus  •  blinks.ps")
         );
 
